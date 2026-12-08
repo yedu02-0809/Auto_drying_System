@@ -130,9 +130,14 @@ app_main
 ## 构建与烧录
 
 前置条件：已安装 ESP-IDF v5.4.4 并执行 `export.ps1` / `. export.sh`；
-模组 Flash 为 **16 MB**（`sdkconfig.defaults` 按 16 MB 配置，并引用 `partitions-16MiB.csv`）。
-若板子只有 4 MB，请把 `CONFIG_ESPTOOLPY_FLASHSIZE_16MB` 改为 4 MB 并换回默认分区表，
-否则烧录会因分区越界失败。
+开发板为 **ESP32 DevKit V1，4 MB Flash、无 PSRAM**，`sdkconfig.defaults` 已按此配置，
+并引用 `partitions-16MiB.csv`（实际占用 2 MB，4 MB 芯片够用）。
+换成 16 MB 模组时，把 `CONFIG_ESPTOOLPY_FLASHSIZE_4MB` 改为 16 MB 即可。
+
+> 两个会导致**一上电就反复重启**的配置项，烧录前务必确认：
+> `CONFIG_ESPTOOLPY_FLASHSIZE` 必须等于芯片实际容量（用 `python -m esptool -p COM3 flash_id` 查），
+> `CONFIG_SPIRAM` 必须关闭（无 PSRAM 的板子打开后会打印
+> `Failed to init external RAM!` 并 `abort()`）。
 
 ```powershell
 idf.py set-target esp32
